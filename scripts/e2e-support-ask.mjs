@@ -46,6 +46,7 @@ mkdirSync(DL_DIR, { recursive: true })
 
 // ---- switched on in Settings ------------------------------------------------
 await click(page, '[data-test="open-settings"]')
+await click(page, '[data-test="toggle-support-card"]')
 await click(page, '[data-test="toggle-support-ask"]')
 await click(page, '[data-test="settings-close"]')
 

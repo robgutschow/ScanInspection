@@ -46,11 +46,10 @@ await page.waitForSelector('[data-test="add-dimension"]:not([disabled])', { time
 await click(page, '[data-test="add-dimension"]')
 await sleep(200)
 
-// Second dimension straight from the viewport: with the editor open, clicking
-// the two balls should fill both slots (and highlight the picked elements).
+// Add leaves the editor open with empty slots. Click the two balls to fill
+// them for a second dimension.
 let viewportDim = false
 if (posA && posB) {
-  await click(page, '[data-test="new-dimension"]')
   await page.mouse.click(...posA)
   await sleep(150)
   await page.mouse.click(...posB)

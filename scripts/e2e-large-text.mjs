@@ -165,7 +165,7 @@ try {
       () => {
         const info = document.querySelector('.file-info')?.textContent ?? ''
         if (/[1-9][\d,]* triangles/.test(info)) return { info }
-        const error = document.querySelector('[data-test=error-banner], .errorbanner, .error, [role=alert]')?.textContent
+        const error = document.querySelector('.strip .warn, .toast, [role=alert]')?.textContent
         if (error) return { error }
         const body = document.body.textContent ?? ''
         const said = /too large[^.]*\.[^.]*\.|no faces|no triangles|out of memory/i.exec(body)
@@ -185,7 +185,7 @@ try {
     console.log(`${format}: ${seconds.toFixed(1)} s, peak private ${peak ? gb(peak.priv) : '?'}, working set ${peak ? gb(peak.working) : '?'}; ${JSON.stringify(end)}`)
 
     if (format === '3mf') {
-      check(/too large/.test(end.error ?? ''), `a 3MF of ${gb(bytes)} (zipped) says it is too large: ${end.error}`)
+      check(/too large|exceeds the supported archive size limits/i.test(end.error ?? ''), `a 3MF of ${gb(bytes)} (zipped) reports the size limit: ${end.error}`)
     } else {
       const got = Number(/([\d,]+) triangles/.exec(end.info ?? '')?.[1]?.replace(/,/g, ''))
       check(bytes > 512 * 1024 ** 2 || process.argv[3], `the ${format} is over 512 MiB: ${gb(bytes)}`)

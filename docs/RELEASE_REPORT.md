@@ -49,9 +49,9 @@ package and its evidence.
 
 | Gate | Disposition |
 | --- | --- |
-| Baseline change review | Feature-branch review against `develop`. The audit records the tested revision and inherited fixture gaps. |
+| Baseline change review | Ready for review against `develop`. The audit records the passing Linux build, Node and MCP suites, curated browser results and full-size import cases. |
 | Windows 11 deployment | Open. Build and test the local distribution on clean Windows with non-loopback egress denied. Record hashes, runtime requirements and request evidence. |
-| Numerical acceptance | Open. Complete release-case coverage and record the disposition of unavailable real-scan fixtures. |
+| Numerical acceptance | Open. Complete release-case coverage and resolve unavailable real-scan fixtures and the standalone touch and surface checks. |
 | Distribution | Open. Confirm identity, asset rights, licensing package and matching source. Approve the final artifacts and release report before tagging. |
 
 The inherited app and MCP versions identify the audited build. Tagging and

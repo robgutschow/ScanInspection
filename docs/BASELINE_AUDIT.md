@@ -60,6 +60,7 @@ lockfile SHA-512. Retrying both installs with a task-local writable
 - The lockfile installs completed for both packages. The production build
   type-checked and bundled with Vite 6.4.5. A second Vite bundle matched
   all 71 files byte for byte under the primary environment and configuration.
+  A rebuilt bundle on the feature branch also matched that baseline.
   The SHA-256 of the sorted relative-path SHA-256 manifest was
   `907fa8edbcd17d49d8cb742a9a5ca61b1ec783e007b9d94a30ad6048784568b1`.
   `dist/` was approximately 33 MiB, including OCCT and Manifold WASM,
@@ -87,6 +88,15 @@ involved elapsed-time guards or timeouts in 3MF import, STEP tessellation,
 reference/session operations, mesh densification and CAD surface meshing.
 The run shared the two-CPU executor with other validation work.
 
+A complete Node 22.23.5 rerun with subprocess access and longer
+test/hook deadlines exited successfully. Vitest reported 456 passing files,
+13 skipped files, 3,721 passing tests, 24 skips and zero failures.
+The command was:
+
+```sh
+npm test -- --maxWorkers=2 --testTimeout=120000 --hookTimeout=120000
+```
+
 The test changes preserve geometry assertions. The 3MF guard now measures
 CPU time for its synchronous parse within the original 1.5-second budget.
 The CAD surface tests allow more time to finish their existing computations.
@@ -108,9 +118,15 @@ The initial standalone run executed 48 scripts beyond the curated
 browser suite. Of those, 37 passed, 10 failed and the full-size text-import
 stress test was interrupted. Another 29 requested uncommitted inputs.
 The visible-browser test was run separately. The pick-fit standalone passed
-its corrected repeat with the composited screenshot crop. The recorded
-standalone runs use generated or public files and include the local
-short-link and explicit URL import paths.
+its corrected repeat with the composited screenshot crop. All 47 non-stress
+standalone scripts from that run passed across the initial run and
+targeted repeats. The fixes exercised the current Move Face controls and
+mesh export menu, CAD edge blocks, plane labels and grouped MCP fillet
+results. The animation check waits for observable render activity within
+a bounded time instead of assuming a headless frame rate. The overlap
+check samples clear of the section gizmo and measures variation within
+each color channel. The recorded standalone runs use generated or public
+files and include the local short-link and explicit URL import paths.
 
 On the generated STEP cube, both scan and reference import passed. The
 worker produced 238,510 scan triangles and 624 reference triangles. The
@@ -119,6 +135,22 @@ faces, with 66.6% of points within ±0.100 mm. The split-view rerun passed
 under the Studio theme used by its pixel classifier. The section shadow
 rerun exported four lines and four arcs in DXF, and a named STEP solid with
 10 faces, four of them cylindrical.
+
+Seven fixture-dependent workflows passed with generated substitutes:
+3D measurement smoke, mouse navigation, emulated SpaceMouse, scaling,
+project round-trip, sections and the support prompt. Touch and surface
+appearance checks remain open. On synthetic input, the touch run missed
+the expected pan displacement and subsequent tap-to-pick, and the surface
+run did not meet its visual-difference checks. The original fixtures were
+unavailable for those comparisons. Twenty other fixture-dependent scripts
+were left unexecuted.
+
+The full-size import cases passed when run individually with 560 MiB
+targets. All 4,049,858 ASCII STL, 17,275,442 PLY and 15,456,800 OBJ
+triangles loaded. The 3MF case correctly rejected its oversized expanded
+archive entry. The harness now reads the current status error and exits
+with failure on an exception, clearing its memory timer and closing the
+browser before cleaning up.
 
 ## Linux offline rehearsal
 

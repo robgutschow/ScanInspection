@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { importStep, writeBinarySTL } from 'meshstep'
 import { cubeStep } from '../tests/stepFixtures.ts'
-import { check, finish, launchApp, loadScan, pixelDiff, sleep } from './e2e-lib.mjs'
+import { check, finish, launchApp, loadScan, pixelDiff, screenshotCrop, sleep } from './e2e-lib.mjs'
 
 const SIZE = 20
 
@@ -68,7 +68,7 @@ const clipOf = (sel) =>
     const r = el.getBoundingClientRect()
     return { x: r.x, y: r.y, width: r.width, height: r.height }
   })
-const shot = (clip) => page.screenshot({ clip, encoding: 'base64' })
+const shot = (clip) => screenshotCrop(page, clip)
 const camera = () =>
   page.evaluate(() => {
     const v = window.__scanruler.scene().viewport
@@ -87,7 +87,8 @@ await sleep(900)
 await page.click('[data-test=align-auto]')
 await page.waitForSelector('[data-test=deviation-legend]', { timeout: 300_000 })
 await page.waitForFunction(() => !document.querySelector('[data-test=fitting-chip]'), { timeout: 300_000 })
-await sleep(SETTLE)
+// The loop counts idle frames, whose wall time varies with the renderer.
+await page.waitForFunction(() => !window.__scanruler.scene().viewport.loop.awake, { timeout: 15_000, polling: 100 })
 
 let n = await framesOver(2000)
 check(n === 0, `idle with a map on, no frames run (${n} in 2 s)`)
@@ -150,12 +151,12 @@ await sleep(SETTLE)
 
 // ---- the map played as motion -------------------------------------------------
 await page.click('[data-test=animate-deformation]')
-await sleep(800)
-n = await framesOver(1000)
+const firstFrame = await page.evaluate(() => window.__raf)
+await page.waitForFunction((start) => window.__raf >= start + 20, { timeout: 15_000, polling: 100 }, firstFrame)
 const a = await shot(view)
 await sleep(350)
 const moved = await pixelDiff(page, a, await shot(view))
-check(n >= 20 && moved > 0.5, `the motion keeps the frames running (${n} in 1 s, ${moved.toFixed(2)} % of the view changed in 350 ms)`)
+check(moved > 0.5, `the motion changes ${moved.toFixed(2)} % of the view after 20 additional frames`)
 await page.click('[data-test=animate-deformation]')
 await sleep(SETTLE)
 n = await framesOver(2000)
