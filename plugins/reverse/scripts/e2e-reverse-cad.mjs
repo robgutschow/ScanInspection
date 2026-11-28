@@ -77,7 +77,10 @@ const look = await re(() => {
   const scene = window.__re.scene()
   const bodies = window.__re.reScene()
   const body = [...bodies.bodyMeshes.values()][0]
-  return { bodyOpaque: !body.material.transparent, scanOpacity: scene.mesh.material.opacity, edges: bodies.bodyPicks.edgeLines.reduce((n, l) => n + l.geo.instanceCount, 0), edgeDepth: bodies.bodyPicks.edgeMaterial.depthTest, edgeWidth: bodies.bodyPicks.edgeMaterial.linewidth }
+  const edges = [...bodies.bodyPicks.edgeBlocks.values()]
+    .filter(({ line }) => line.visible)
+    .reduce((count, { geo }) => count + geo.instanceCount, 0)
+  return { bodyOpaque: !body.material.transparent, scanOpacity: scene.mesh.material.opacity, edges, edgeDepth: bodies.bodyPicks.edgeMaterial.depthTest, edgeWidth: bodies.bodyPicks.edgeMaterial.linewidth }
 })
 console.log('look:', JSON.stringify(look))
 check(look.bodyOpaque && look.scanOpacity < 1, 'the body is drawn solid and the scan see-through over it')
@@ -236,7 +239,7 @@ const onMesh = await re(() => {
   }
   let points = 0
   let off = 0
-  for (const l of picks.edgeLines) {
+  for (const l of picks.edgeBlocks.values()) {
     const a = l.geo.attributes.instanceStart.data.array
     for (let i = 0; i < a.length; i += 3, points++) if (!places.has(`${a[i]},${a[i + 1]},${a[i + 2]}`)) off++
   }

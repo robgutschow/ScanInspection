@@ -239,9 +239,12 @@ describe('3MF import', () => {
       '3D/3dmodel.model': model(`<resources><object id="1"><mesh><vertices>${verts}</vertices><triangles>${tris}</triangles></mesh></object></resources><build><item objectid="1"/></build>`),
       'Metadata/Slic3r_PE_model.config': `<config><object id="1">${vols}</object></config>`,
     })
-    const t = performance.now()
+    // Parsing is synchronous. Measure its CPU cost so time descheduled by
+    // other workers does not count toward this regression guard.
+    const start = process.cpuUsage()
     const mesh = parse3MF(file)
-    expect(performance.now() - t).toBeLessThan(1500)
+    const { user, system } = process.cpuUsage(start)
+    expect((user + system) / 1000).toBeLessThan(1500)
     expect(mesh.indices!.length / 3).toBe((n - 2) / 2)
   })
 

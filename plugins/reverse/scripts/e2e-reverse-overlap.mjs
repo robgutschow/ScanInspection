@@ -45,8 +45,8 @@ const overlaps = () => re(() => window.__re.reScene().overlaps.map((o) => [o.a, 
 const waitOverlaps = (n) => page.waitForFunction((n) => window.__re.reScene().overlaps.length === n, { timeout: 30_000 }, n)
 
 /** What is drawn round a point of the part, over a dozen pixels square:
- *  the mean colour, and how far apart the brightest and darkest reds are —
- *  a hatch's stripes, where a flat face is one shade. */
+ *  the mean colour and largest within-channel range. Hatch stripes vary
+ *  across pixels while a flat face stays one shade. */
 const colourAt = (p) =>
   re(async (p) => {
     const rs = window.__re.reScene()
@@ -62,14 +62,17 @@ const colourAt = (p) =>
     const n = 12
     const d = g.getImageData(Math.round((x - r.left) * sx) - n / 2, Math.round((y - r.top) * sy) - n / 2, n, n).data
     const mean = [0, 0, 0]
-    let lo = 255
-    let hi = 0
+    const low = [255, 255, 255]
+    const high = [0, 0, 0]
     for (let i = 0; i < d.length; i += 4) {
-      for (let k = 0; k < 3; k++) mean[k] += d[i + k] / (n * n)
-      lo = Math.min(lo, d[i])
-      hi = Math.max(hi, d[i])
+      for (let k = 0; k < 3; k++) {
+        const value = d[i + k]
+        mean[k] += value / (n * n)
+        low[k] = Math.min(low[k], value)
+        high[k] = Math.max(high[k], value)
+      }
     }
-    return { mean: mean.map(Math.round), spread: hi - lo }
+    return { mean: mean.map(Math.round), spread: Math.max(...high.map((v, k) => v - low[k])) }
   }, p)
 const hatchedRed = (c) => c.spread > 30 && c.mean[0] > c.mean[1] + 40 && c.mean[0] > c.mean[2] + 40
 const plain = (c) => c.spread < 12
@@ -135,8 +138,9 @@ await page.screenshot({ path: shotPath('reverse-overlap-section.png') })
 {
   // The cut runs through the middle, across Y; the near half is away.
   const y = await re(() => window.__re.scene().sectionClip().constant * -Math.sign(window.__re.scene().sectionClip().normal.y))
-  const shared = await colourAt([30, y, 5])
-  const ownA = await colourAt([10, y, 5])
+  // Sample above the section gizmo's horizontal handle at mid-height.
+  const shared = await colourAt([30, y, 8])
+  const ownA = await colourAt([10, y, 8])
   check(hatchedRed(shared), `the cut through what they share is hatched red, over both blocks' cut faces (${say(shared)})`)
   check(plain(ownA), `the cut through one block alone is that block's cut colour (${say(ownA)})`)
 }

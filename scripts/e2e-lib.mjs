@@ -465,6 +465,22 @@ export const pixelDiff = (page, a, b) =>
     b,
   )
 
+/** Crop an already composited frame. Chromium can capture a different WebGL
+ *  frame when a clip is supplied to screenshot() itself. */
+export async function screenshotCrop(page, bounds) {
+  const shot = await page.screenshot({ encoding: 'base64' })
+  return page.evaluate(async (b64, { x, y, width, height }) => {
+    const img = new Image()
+    img.src = 'data:image/png;base64,' + b64
+    await img.decode()
+    const crop = document.createElement('canvas')
+    crop.width = Math.floor(width)
+    crop.height = Math.floor(height)
+    crop.getContext('2d').drawImage(img, x, y, crop.width, crop.height, 0, 0, crop.width, crop.height)
+    return crop.toDataURL().split(',')[1]
+  }, shot, bounds)
+}
+
 /** Share of the stage that carries a saturated colour. Read back from a
  *  screenshot rather than from the WebGL canvas directly: without
  *  preserveDrawingBuffer the drawing buffer is already gone by the time script
@@ -474,7 +490,7 @@ export async function colouredFraction(page) {
     const r = el.getBoundingClientRect()
     return { x: r.x, y: r.y, width: r.width - 190, height: r.height }
   })
-  const shot = await page.screenshot({ clip, encoding: 'base64' })
+  const shot = await screenshotCrop(page, clip)
   return page.evaluate(async (b64) => {
     const img = new Image()
     img.src = 'data:image/png;base64,' + b64

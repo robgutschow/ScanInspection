@@ -15,7 +15,7 @@
 // Env: CHROME (chrome.exe path), APP_URL, SHOT_DIR.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { canvasRect, check, colouredFraction, drag, fieldSetter, finish, launchApp, loadScan, MOD, OUT_DIR, setViewTheme, shotPath, sleep } from '../../../scripts/e2e-lib.mjs'
+import { canvasRect, check, colouredFraction, drag, fieldSetter, finish, launchApp, loadScan, MOD, OUT_DIR, screenshotCrop, setViewTheme, shotPath, sleep } from '../../../scripts/e2e-lib.mjs'
 import { noisyBoxScan } from '../../../scripts/e2e-fixtures.mjs'
 
 // ---- the scan: a box 30 × 30 × 20 on the XY plane, noisy, with two 3 mm
@@ -43,7 +43,7 @@ const editsReach = async (n) => {
 }
 const stage = async () => {
   const r = await canvasRect(page, '.viewslot canvas')
-  return page.screenshot({ clip: { x: r.x, y: r.y, width: r.w - 190, height: r.h }, encoding: 'base64' })
+  return screenshotCrop(page, { x: r.x, y: r.y, width: r.w - 190, height: r.h })
 }
 const orangePixels = async () =>
   page.evaluate(async (b64) => {
@@ -179,6 +179,10 @@ await page.screenshot({ path: shotPath('mesh-edits-hole.png') })
 const blobs = await orangeBlobs()
 console.log('rings on screen:', blobs.map((b) => `${b.x.toFixed(0)},${b.y.toFixed(0)}`).join(' · '))
 check(blobs.length === 2, 'each hole is a mark of its own')
+if (blobs.length !== 2) {
+  await finish(browser, consoleErrors)
+  process.exit(1)
+}
 await page.mouse.move(blobs[0].x, blobs[0].y)
 await sleep(300)
 check(

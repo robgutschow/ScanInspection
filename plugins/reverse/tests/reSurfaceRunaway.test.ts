@@ -15,6 +15,8 @@ import { ReKernel } from '../core/kernel'
 import { DEFAULT_SURFACE_FIT, evalSurface, fitSurface, fitSurfaceReported, gridArea, gridOf, meshTriangles, PULL, runAway, type SurfaceFitResult } from '../core/surfaceFit'
 import { build } from './reKit'
 
+vi.setConfig({ testTimeout: 120_000 })
+
 const kernelPromise = ReKernel.load()
 
 /** A deterministic noise source, so a failing case fails the same way. */

@@ -59,11 +59,27 @@ const PIN_SKETCH = {
   },
 }
 
+/** Waits can return before the job completes at the server's answer limit. */
+async function waitForJob(call, job) {
+  const deadline = performance.now() + 600_000
+  while (true) {
+    const remaining = (deadline - performance.now()) / 1000
+    if (remaining <= 0) throw new Error(`The job did not finish within 600 seconds: ${job}`)
+    const reply = await call('scanruler_wait', { for: 'job', job, timeoutSeconds: Math.min(remaining, 120) })
+    if (reply.json?.state !== 'running') return reply
+  }
+}
+
 /** A call that should succeed: its JSON, or a failure with what it said. */
 const okOn = (call) => async (name, input, what) => {
   const r = await call(name, input)
   if (r.error) fail(`${what ?? name}: ${r.text}`)
-  return r
+  if (!r.json?.queued || input?.wait === false) return r
+  const completed = await waitForJob(call, r.json.job)
+  if (completed.json?.state !== 'done') {
+    throw new Error(`${what ?? name}: ${completed.json?.error?.message ?? completed.text}`)
+  }
+  return { ...completed, json: completed.json.result }
 }
 
 if (process.argv.includes('--headless')) {
@@ -217,7 +233,7 @@ async function batchChecks(call, ok) {
   check(queued.json?.queued === true && typeof queued.json.job === 'string' && answeredMs < 3000, `scanruler_batch with twenty fillets and wait: false answers at once (${answeredMs} ms): job ${queued.json?.job}`)
   const state = await ok('session_state')
   check(state.json && typeof state.json === 'object', `session_state answers while the batch runs (running: ${state.json?.running?.name ?? 'nothing'})`)
-  const waited = await ok('scanruler_wait', { for: 'job', job: queued.json?.job, timeoutSeconds: 600 })
+  const waited = await waitForJob(call, queued.json?.job)
   const results = waited.json?.result?.results ?? []
   check(waited.json?.state === 'done' && results.length === 20 && results.every((r) => r.ok && r.result?.status === 'ok'), `scanruler_wait { for: "job" }: the batch done in ${waited.json?.ms} ms, ${results.filter((r) => r.result?.status === 'ok').length} of 20 fillets built`)
   const rows = await listed()

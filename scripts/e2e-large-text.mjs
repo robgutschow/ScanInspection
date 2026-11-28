@@ -125,6 +125,7 @@ const gb = (b) => `${(b / 1024 ** 3).toFixed(2)} GB`
 const folder = mkdtempSync(join(tmpdir(), 'scanruler-large-'))
 const results = []
 let opened = null
+let poll
 try {
   for (const format of formats) {
     const path = join(folder, `large.${format}`)
@@ -155,7 +156,7 @@ try {
     const input = await page.$('input[type=file]')
     const t0 = Date.now()
     let peak = idle
-    const poll = setInterval(() => {
+    poll = setInterval(() => {
       const m = chromeMemory(root)
       if (m && (!peak || m.priv > peak.priv)) peak = m
     }, 1000)
@@ -164,7 +165,7 @@ try {
       () => {
         const info = document.querySelector('.file-info')?.textContent ?? ''
         if (/[1-9][\d,]* triangles/.test(info)) return { info }
-        const error = document.querySelector('[data-test=error-banner], .errorbanner, .error, [role=alert]')?.textContent
+        const error = document.querySelector('.strip .warn, .toast, [role=alert]')?.textContent
         if (error) return { error }
         const body = document.body.textContent ?? ''
         const said = /too large[^.]*\.[^.]*\.|no faces|no triangles|out of memory/i.exec(body)
@@ -184,7 +185,7 @@ try {
     console.log(`${format}: ${seconds.toFixed(1)} s, peak private ${peak ? gb(peak.priv) : '?'}, working set ${peak ? gb(peak.working) : '?'}; ${JSON.stringify(end)}`)
 
     if (format === '3mf') {
-      check(/too large/.test(end.error ?? ''), `a 3MF of ${gb(bytes)} (zipped) says it is too large: ${end.error}`)
+      check(/too large|exceeds the supported archive size limits/i.test(end.error ?? ''), `a 3MF of ${gb(bytes)} (zipped) reports the size limit: ${end.error}`)
     } else {
       const got = Number(/([\d,]+) triangles/.exec(end.info ?? '')?.[1]?.replace(/,/g, ''))
       check(bytes > 512 * 1024 ** 2 || process.argv[3], `the ${format} is over 512 MiB: ${gb(bytes)}`)
@@ -196,8 +197,13 @@ try {
   }
 } catch (e) {
   fail(`threw: ${e instanceof Error ? e.stack : String(e)}`)
+  process.exitCode = 1
 } finally {
-  rmSync(folder, { recursive: true, force: true })
-  console.log(JSON.stringify(results, null, 1))
-  if (opened) await opened.browser.close()
+  clearInterval(poll)
+  try {
+    if (opened) await opened.browser.close()
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+    console.log(JSON.stringify(results, null, 1))
+  }
 }

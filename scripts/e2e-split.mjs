@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { importStep, writeBinarySTL } from 'meshstep'
 import { cubeStep } from '../tests/stepFixtures.ts'
-import { check, fail, finish, launchApp, loadScan, setViewTheme, shotPath, sleep, viewThemeIds } from './e2e-lib.mjs'
+import { check, fail, finish, launchApp, loadScan, screenshotCrop, setViewTheme, shotPath, sleep, viewThemeIds } from './e2e-lib.mjs'
 
 const SIZE = 20
 
@@ -70,7 +70,7 @@ async function halfStats(selector) {
     },
     { strip: LEGEND_STRIP, band: VIEWBAR_BAND },
   )
-  const shot = await page.screenshot({ clip, encoding: 'base64' })
+  const shot = await screenshotCrop(page, clip)
   return page.evaluate(async (b64) => {
     const img = new Image()
     img.src = 'data:image/png;base64,' + b64
@@ -142,6 +142,8 @@ async function bothHalves(when) {
 // half once the split view is open. Closed up front, because everything below is
 // read off the pixels underneath it.
 await page.click('[data-test=support-card] .sc-x').catch(() => {})
+// The pixel classifier expects the Studio theme's neutral bare surfaces.
+await setViewTheme(page, 'studio')
 
 // ---- both switches are on the view bar, and dead until they would do something
 await page.click('[data-test=workspace-deviation]')
