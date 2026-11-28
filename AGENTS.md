@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # AGENTS.md
 
 Notes for coding agents working in this repository. The longer versions are
@@ -7,8 +8,9 @@ they win.
 
 ## What this is
 
-ScanRuler is a browser app (React 19, Vite 6, TypeScript, Three.js) for
-measuring 3D scans against CAD. It deploys as static assets on Cloudflare
+ScanInspection is derived from CNC Kitchen ScanRuler, a browser app using
+React 19, Vite 6, TypeScript and Three.js to measure 3D scans against CAD.
+Upstream deploys as static assets on Cloudflare
 (`wrangler.jsonc`, output in `dist/`). Heavy work runs in module Web Workers,
 some of it in WebAssembly (`manifold-3d`, `occt-wasm`). `mcp/` is a separate
 Node package: the MCP server that lets an agent drive a running app.
@@ -32,13 +34,14 @@ node scripts/check-units.mjs             # on-screen lengths go through the disp
 npm test                                 # vitest, unit + acceptance
 npm --prefix mcp test                    # the MCP server's own tests
 npm run build                            # tsc --noEmit, then vite build
+node scripts/check-csp.mjs               # verify the built workers and their header rules
 npm run e2e:ci                           # headless-Chrome checks; needs Chrome and a build
 ```
 
 Acceptance tests that need the large real scans (`ballbar.stl`, the
 `side bracket left.stl` / `block-marius.stl` pair and others) are not in the
-repo and report as skipped without them. That is expected; do not treat the
-skips as failures, and do not loosen a tolerance to make a test pass.
+repo and report as skipped without them. Record the missing fixtures and skip counts with the results. Do not loosen
+a numerical tolerance to make a test pass.
 
 `npm run dev` plus `node scripts/e2e-<name>.mjs` runs a single browser check
 against the dev server; see docs/development.md for which ones need no scan.
@@ -81,3 +84,28 @@ against the dev server; see docs/development.md for which ones need no scan.
 - The version lives only in `package.json`. When it changes, regenerate the
   MCP command list:
   `UPDATE_MCP_COMMANDS=1 npx vitest run tests/mcpCommands.test.ts`.
+
+## ScanInspection responsibilities
+
+- The implementation agent works from the requested `develop` revision on
+  a feature branch, preserves unrelated changes, and keeps existing UI,
+  command, project, and export entry points compatible. Record the base
+  SHA, source provenance, tool versions and actual verification outcomes.
+- The verification agent uses synthetic geometry or public artifacts with
+  recorded provenance. Keep proprietary, CUI and ITAR-controlled material
+  out of fixtures, agent prompts, logs, screenshots and repositories. For
+  numerical changes, record expected and measured values, units, seeds and
+  approved tolerances against an independent reference.
+- Assign an independent review agent where supported. The reviewer checks
+  numerical evidence, compatibility, offline and dependency effects, and
+  licensing. The implementation agent resolves findings and records any
+  blocked verification. Review ownership remains with maintainers.
+- Retain upstream attribution, license texts, source notices and third-party
+  terms. Apply the inherited dependency policy and document changes to
+  network behavior. Keep Windows offline release evidence distinct from
+  Linux build or browser evidence.
+- Submit work to `develop` for review unless directed otherwise. The
+  maintainer owns approval and release. Complete baseline audit and
+  validation before major interface redesigns. Use the
+  [validation plan](docs/VALIDATION_PLAN.md) and
+  [release report](docs/RELEASE_REPORT.md) for milestone evidence.

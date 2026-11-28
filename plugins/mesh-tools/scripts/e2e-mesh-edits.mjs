@@ -64,15 +64,18 @@ const orangePixels = async () =>
  *  ring — as the page coordinates of their middles, left to right. */
 const orangeBlobs = async () => {
   const r = await canvasRect(page, '.viewslot canvas')
-  const cells = await page.evaluate(async (b64) => {
+  // Capture the viewport as displayed, then crop it in the test. Chromium's
+  // screenshot clip can produce a differently rendered WebGL frame.
+  const snapshot = await page.screenshot({ encoding: 'base64' })
+  const cells = await page.evaluate(async (b64, bounds) => {
     const img = new Image()
     img.src = 'data:image/png;base64,' + b64
     await img.decode()
     const c = document.createElement('canvas')
-    c.width = img.width
-    c.height = img.height
+    c.width = Math.floor(bounds.w - 190)
+    c.height = Math.floor(bounds.h)
     const ctx = c.getContext('2d')
-    ctx.drawImage(img, 0, 0)
+    ctx.drawImage(img, bounds.x, bounds.y, c.width, c.height, 0, 0, c.width, c.height)
     const d = ctx.getImageData(0, 0, c.width, c.height).data
     // Orange pixels, counted into cells 6 px square.
     const cells = {}
@@ -89,7 +92,7 @@ const orangeBlobs = async () => {
       }
     }
     return cells
-  }, await stage())
+  }, snapshot, r)
   // Cells that touch are one blob.
   const seen = new Set()
   const blobs = []
@@ -179,6 +182,10 @@ await page.screenshot({ path: shotPath('mesh-edits-hole.png') })
 const blobs = await orangeBlobs()
 console.log('rings on screen:', blobs.map((b) => `${b.x.toFixed(0)},${b.y.toFixed(0)}`).join(' · '))
 check(blobs.length === 2, 'each hole is a mark of its own')
+if (blobs.length !== 2) {
+  await finish(browser, consoleErrors)
+  process.exit(1)
+}
 await page.mouse.move(blobs[0].x, blobs[0].y)
 await sleep(300)
 check(

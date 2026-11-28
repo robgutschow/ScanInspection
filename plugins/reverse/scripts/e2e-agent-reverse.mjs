@@ -217,7 +217,17 @@ async function batchChecks(call, ok) {
   check(queued.json?.queued === true && typeof queued.json.job === 'string' && answeredMs < 3000, `scanruler_batch with twenty fillets and wait: false answers at once (${answeredMs} ms): job ${queued.json?.job}`)
   const state = await ok('session_state')
   check(state.json && typeof state.json === 'object', `session_state answers while the batch runs (running: ${state.json?.running?.name ?? 'nothing'})`)
-  const waited = await ok('scanruler_wait', { for: 'job', job: queued.json?.job, timeoutSeconds: 600 })
+  // The MCP server caps each wait at its answer limit. Keep waiting for
+  // this job before issuing the next mutation.
+  const deadline = Date.now() + 600_000
+  let waited
+  do {
+    const remaining = (deadline - Date.now()) / 1000
+    waited = await ok('scanruler_wait', { for: 'job', job: queued.json?.job, timeoutSeconds: remaining })
+  } while (waited.json?.state === 'running' && Date.now() < deadline)
+  if (waited.json?.state === 'running') {
+    throw new Error(`The fillet batch did not finish within 600 seconds: ${queued.json?.job}`)
+  }
   const results = waited.json?.result?.results ?? []
   check(waited.json?.state === 'done' && results.length === 20 && results.every((r) => r.ok && r.result?.status === 'ok'), `scanruler_wait { for: "job" }: the batch done in ${waited.json?.ms} ms, ${results.filter((r) => r.result?.status === 'ok').length} of 20 fillets built`)
   const rows = await listed()
