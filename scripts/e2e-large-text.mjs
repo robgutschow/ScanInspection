@@ -125,6 +125,7 @@ const gb = (b) => `${(b / 1024 ** 3).toFixed(2)} GB`
 const folder = mkdtempSync(join(tmpdir(), 'scanruler-large-'))
 const results = []
 let opened = null
+let poll
 try {
   for (const format of formats) {
     const path = join(folder, `large.${format}`)
@@ -155,7 +156,7 @@ try {
     const input = await page.$('input[type=file]')
     const t0 = Date.now()
     let peak = idle
-    const poll = setInterval(() => {
+    poll = setInterval(() => {
       const m = chromeMemory(root)
       if (m && (!peak || m.priv > peak.priv)) peak = m
     }, 1000)
@@ -196,8 +197,13 @@ try {
   }
 } catch (e) {
   fail(`threw: ${e instanceof Error ? e.stack : String(e)}`)
+  process.exitCode = 1
 } finally {
-  rmSync(folder, { recursive: true, force: true })
-  console.log(JSON.stringify(results, null, 1))
-  if (opened) await opened.browser.close()
+  clearInterval(poll)
+  try {
+    if (opened) await opened.browser.close()
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+    console.log(JSON.stringify(results, null, 1))
+  }
 }

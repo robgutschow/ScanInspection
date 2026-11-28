@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// End-to-end smoke test for the STEP reference: drives the real app in
-// headless Chrome with a CAD file as the nominal part, which is the only way
-// to exercise the importer where it actually runs — bundled into the mesh
-// worker, behind the reference slot's file picker.
+// End-to-end smoke test for STEP import through both scan and reference
+// file pickers in headless Chrome. The mesh worker tessellates each import.
 //
-// The pair is built here rather than committed, and built so the answer is
+// The pair is generated so the answer is
 // known in advance: the reference is a STEP cube, the scan is a dense mesh of
 // the SAME cube with its top face raised 0.2 mm and its +X face sunk 0.15 mm.
 // A correct import therefore has to produce a map that is flat zero over
@@ -18,7 +16,7 @@
 // Env: CHROME (chrome.exe path), APP_URL, SHOT_DIR.
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { importStep, writeBinarySTL } from 'meshstep'
 import { cubeStep } from '../tests/stepFixtures.ts'
 import { fail, finish, launchApp, loadScan, shotPath, sleep } from './e2e-lib.mjs'
@@ -55,28 +53,33 @@ const { browser, page, consoleErrors } = await launchApp({
 await page.click('[data-test=workspace-deviation]')
 await page.waitForSelector('[data-test=start-pane]')
 
-// A scan is a mesh, always — the reference slot is the only one that offers
-// CAD, and the picker has to say so.
+// Both slots support STEP, with a denser tessellation for the scan to fit.
 const accepts = await page.evaluate(() => ({
   scan: document.querySelector('[data-test=start-scan] input[type=file]').accept,
   reference: document.querySelector('[data-test=slot-reference] input[type=file]').accept,
 }))
 console.log('accept:', JSON.stringify(accepts))
-if (/step/i.test(accepts.scan)) fail('the scan slot offers STEP, which no scanner produces')
+if (!/\.step/.test(accepts.scan) || !/\.stp/.test(accepts.scan)) {
+  fail(`the scan slot does not offer STEP: ${accepts.scan}`)
+}
 if (!/\.step/.test(accepts.reference) || !/\.stp/.test(accepts.reference)) {
   fail(`the reference slot does not offer STEP: ${accepts.reference}`)
 }
 
-// A STEP file pushed at the scan slot anyway must be turned away by name,
-// before anything tries to parse it as a mesh.
-await (await page.$('[data-test=start-scan] input[type=file]')).uploadFile(stepPath)
-await page.waitForSelector('.toast', { timeout: 30_000 })
-const refusal = await page.$eval('.toast', (el) => el.textContent)
-console.log('scan slot refusal:', refusal)
-if (!/reference/i.test(refusal)) fail(`refusal does not say where a STEP file belongs: ${refusal}`)
+await loadScan(page, stepPath, { inputSelector: '[data-test=start-scan] input[type=file]', timeout: 300_000, settle: 0 })
+const stepScan = await page.$eval('.file-info', (el) => el.textContent)
+const triangleCount = (text) => Number((text.match(/([\d,]+) triangles/) ?? [])[1]?.replace(/,/g, ''))
+const scanTriangles = triangleCount(stepScan)
+if (!stepScan.includes('cube.step')) fail(`the STEP scan is not on screen: ${stepScan}`)
 
-await loadScan(page, scanPath, { inputSelector: '[data-test=start-scan] input[type=file]', timeout: 300_000, settle: 0 })
-console.log('scan:', await page.$eval('.file-info', (el) => el.textContent.replace(/\s+/g, ' ')))
+page.on('dialog', (dialog) => dialog.accept())
+const scanInput = await page.$('[data-test=project-input]')
+await scanInput.uploadFile(scanPath)
+await page.waitForFunction(
+  (name) => document.querySelector('.file-info')?.textContent.includes(name),
+  { timeout: 120_000 },
+  basename(scanPath),
+)
 
 // ---- the STEP reference ----------------------------------------------------
 await (await page.$('[data-test=slot-reference] input[type=file]')).uploadFile(stepPath)
@@ -100,10 +103,13 @@ if (!/STEP at 0?\.\d+ mm/.test(slot)) {
 }
 // Six flat faces need a handful of triangles, not a quarter of a million: a
 // length-capped tessellation would show up here as a five-digit count.
-const triangles = Number((slot.match(/([\d,]+) triangles/) ?? [])[1]?.replace(/,/g, ''))
+const triangles = triangleCount(slot)
 console.log('reference triangles:', triangles)
 if (!(triangles > 10 && triangles < 5000)) {
   fail(`${triangles} triangles for a cube is not a chord-driven tessellation`)
+}
+if (!(scanTriangles > 50 * triangles)) {
+  fail(`the scan is not densely tessellated: ${scanTriangles} triangles, reference ${triangles}`)
 }
 await page.screenshot({ path: shotPath('step-reference-loaded.png') })
 

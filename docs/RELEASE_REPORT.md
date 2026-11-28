@@ -15,7 +15,7 @@ ScanRuler 0.11.3 at `58d6567e6b7a96bf80ef38b6eee591e582df0b62`.
   paths, the MCP dependency remediation and the Windows deployment design.
 - [Roadmap](DEVELOPMENT_ROADMAP.md), [validation plan](VALIDATION_PLAN.md)
   and [agent standards](../AGENTS.md) define development ownership and release
-  gates. No measurement algorithm changes are included.
+  gates. The branch changes documentation, test harnesses and the MCP lockfile.
 
 ## License, attribution and distribution
 
@@ -54,5 +54,5 @@ package and its evidence.
 | Numerical acceptance | Open. Complete release-case coverage and record the disposition of unavailable real-scan fixtures. |
 | Distribution | Open. Confirm identity, asset rights, licensing package and matching source. Approve the final artifacts and release report before tagging. |
 
-The repository retains its inherited app and MCP version metadata. This
-assignment does not tag, publish or deploy a release.
+The inherited app and MCP versions identify the audited build. Tagging and
+publishing require approval of the V0.1.0 release evidence.

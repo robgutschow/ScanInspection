@@ -76,6 +76,50 @@ lockfile SHA-512. Retrying both installs with a task-local writable
   checks passed, and the updated MCP lock passed its allowlist recheck.
   See the [security audit](SECURITY_AUDIT.md) for dependency findings.
 
+## Automated test evidence
+
+The first unsharded Vitest invocation ran all 469 discovered files on
+Node 24.22.3. It recorded 3,710 passing, 11 failing and 24 skipped tests
+out of 3,746. Four failures came from subprocess checks in the default
+sandbox. Three OSS-credit tests reported `spawnSync git EPERM`, and the
+plugin-boundary test did not receive subprocess diagnostics. The remainder
+involved elapsed-time guards or timeouts in 3MF import, STEP tessellation,
+reference/session operations, mesh densification and CAD surface meshing.
+The run shared the two-CPU executor with other validation work.
+
+The test changes preserve geometry assertions. The 3MF guard now measures
+CPU time for its synchronous parse within the original 1.5-second budget.
+The CAD surface tests allow more time to finish their existing computations.
+Both affected files passed their 28-test Node 22 rerun. The OSS-credit tests
+passed all six cases with working subprocess access. Densification passed
+all four cases on a focused run with a 120-second runner timeout.
+
+The initial browser CI run passed 17 scenarios, failed two and skipped the
+unavailable scooter patch-network fixture. Targeted repeats passed both
+failed paths after the test harness changes. Mesh Edits reads pixels from a
+cropped, composited screenshot. Reverse agent tests poll queued work to
+completion under the MCP job protocol. That repeat completed all twenty
+fillets and verified rollback, drawing and STEP output. Across the CI run
+and those repeats, 19 scenarios passed and one was skipped. The separate
+visible-browser agent scenario also passed with the real window minimized
+for the full 330-second wait after updating its scan query argument.
+
+The initial standalone run executed 48 scripts beyond the curated
+browser suite. Of those, 37 passed, 10 failed and the full-size text-import
+stress test was interrupted. Another 29 requested uncommitted inputs.
+The visible-browser test was run separately. The pick-fit standalone passed
+its corrected repeat with the composited screenshot crop. The recorded
+standalone runs use generated or public files and include the local
+short-link and explicit URL import paths.
+
+On the generated STEP cube, both scan and reference import passed. The
+worker produced 238,510 scan triangles and 624 reference triangles. The
+signed deviation map read −0.150 mm and +0.200 mm at the two displaced
+faces, with 66.6% of points within ±0.100 mm. The split-view rerun passed
+under the Studio theme used by its pixel classifier. The section shadow
+rerun exported four lines and four arcs in DXF, and a named STEP solid with
+10 faces, four of them cylindrical.
+
 ## Linux offline rehearsal
 
 A clean exported tree with the audited MCP lock installed both packages
@@ -88,9 +132,9 @@ unavailable local proxy.
 The production smoke passed local mesh import, project save and reopen, and
 lazy STEP, PLY, SVG and DXF exports. A separate check observed the no-store
 short-link message, loaded the bundled sample and fonts, and recorded 33
-page requests with no external origin. This verifies the tested browser
-paths on Linux. It does not qualify a Windows distribution, OS-wide egress
-or every lazy asset and plugin workflow.
+page requests with no external origin. These browser paths are verified on Linux. Windows distribution, OS-wide
+egress and the remaining lazy asset and plugin paths require separate
+evidence.
 
 ## Coverage boundaries
 

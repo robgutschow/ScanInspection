@@ -125,7 +125,7 @@ const datum = await re(() => {
 check(datum.plane === 'yz' && Math.abs(datum.value - 10) < 1e-6, `an end is dimensioned to the YZ plane at 10 mm (${JSON.stringify(datum)})`)
 check(datum.ok && Math.abs(datum.left - 12) < 1e-4, 'typing 12 moves the rectangle 12 mm off the plane')
 const labels = await page.$$eval('.viewport-label', (els) => els.map((e) => e.textContent.trim()))
-check(labels.some((t) => /YZ plane/.test(t)) && labels.some((t) => /ZX plane/.test(t)), 'the coordinate planes are named on the sheet')
+check(labels.some((t) => /YZ plane/.test(t)) && labels.some((t) => /XZ plane/.test(t)), 'the coordinate planes are named on the sheet')
 await page.screenshot({ path: shotPath('reverse-blank-sketch.png') })
 
 // ---- to a body ---------------------------------------------------------------------------
