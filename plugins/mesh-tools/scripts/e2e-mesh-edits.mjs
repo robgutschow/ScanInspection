@@ -15,7 +15,7 @@
 // Env: CHROME (chrome.exe path), APP_URL, SHOT_DIR.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { canvasRect, check, colouredFraction, drag, fieldSetter, finish, launchApp, loadScan, MOD, OUT_DIR, setViewTheme, shotPath, sleep } from '../../../scripts/e2e-lib.mjs'
+import { canvasRect, check, colouredFraction, drag, fieldSetter, finish, launchApp, loadScan, MOD, OUT_DIR, screenshotCrop, setViewTheme, shotPath, sleep } from '../../../scripts/e2e-lib.mjs'
 import { noisyBoxScan } from '../../../scripts/e2e-fixtures.mjs'
 
 // ---- the scan: a box 30 × 30 × 20 on the XY plane, noisy, with two 3 mm
@@ -43,7 +43,7 @@ const editsReach = async (n) => {
 }
 const stage = async () => {
   const r = await canvasRect(page, '.viewslot canvas')
-  return page.screenshot({ clip: { x: r.x, y: r.y, width: r.w - 190, height: r.h }, encoding: 'base64' })
+  return screenshotCrop(page, { x: r.x, y: r.y, width: r.w - 190, height: r.h })
 }
 const orangePixels = async () =>
   page.evaluate(async (b64) => {
@@ -64,18 +64,15 @@ const orangePixels = async () =>
  *  ring — as the page coordinates of their middles, left to right. */
 const orangeBlobs = async () => {
   const r = await canvasRect(page, '.viewslot canvas')
-  // Capture the viewport as displayed, then crop it in the test. Chromium's
-  // screenshot clip can produce a differently rendered WebGL frame.
-  const snapshot = await page.screenshot({ encoding: 'base64' })
-  const cells = await page.evaluate(async (b64, bounds) => {
+  const cells = await page.evaluate(async (b64) => {
     const img = new Image()
     img.src = 'data:image/png;base64,' + b64
     await img.decode()
     const c = document.createElement('canvas')
-    c.width = Math.floor(bounds.w - 190)
-    c.height = Math.floor(bounds.h)
+    c.width = img.width
+    c.height = img.height
     const ctx = c.getContext('2d')
-    ctx.drawImage(img, bounds.x, bounds.y, c.width, c.height, 0, 0, c.width, c.height)
+    ctx.drawImage(img, 0, 0)
     const d = ctx.getImageData(0, 0, c.width, c.height).data
     // Orange pixels, counted into cells 6 px square.
     const cells = {}
@@ -92,7 +89,7 @@ const orangeBlobs = async () => {
       }
     }
     return cells
-  }, snapshot, r)
+  }, await stage())
   // Cells that touch are one blob.
   const seen = new Set()
   const blobs = []

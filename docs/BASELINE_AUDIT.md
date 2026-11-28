@@ -60,6 +60,8 @@ lockfile SHA-512. Retrying both installs with a task-local writable
 - The lockfile installs completed for both packages. The production build
   type-checked and bundled with Vite 6.4.5. A second Vite bundle matched
   all 71 files byte for byte under the primary environment and configuration.
+  The SHA-256 of the sorted relative-path SHA-256 manifest was
+  `907fa8edbcd17d49d8cb742a9a5ca61b1ec783e007b9d94a30ad6048784568b1`.
   `dist/` was approximately 33 MiB, including OCCT and Manifold WASM,
   local fonts and the 3MF sample. Vite reported externalized Node shims for
   browser builds, overlapping static and dynamic imports and a large app
@@ -73,6 +75,22 @@ lockfile SHA-512. Retrying both installs with a task-local writable
   149 again on Node 22.23.5 with the updated lock. Both npm license allowlist
   checks passed, and the updated MCP lock passed its allowlist recheck.
   See the [security audit](SECURITY_AUDIT.md) for dependency findings.
+
+## Linux offline rehearsal
+
+A clean exported tree with the audited MCP lock installed both packages
+using `npm ci --offline` and the populated task cache. An isolated POSIX
+build with `VITE_FILES_URL=` under Node 22 produced a separate static bundle.
+A loopback static server applied a restrictive page CSP and the inherited
+worker policy distinctions. Chromium routed external traffic to an
+unavailable local proxy.
+
+The production smoke passed local mesh import, project save and reopen, and
+lazy STEP, PLY, SVG and DXF exports. A separate check observed the no-store
+short-link message, loaded the bundled sample and fonts, and recorded 33
+page requests with no external origin. This verifies the tested browser
+paths on Linux. It does not qualify a Windows distribution, OS-wide egress
+or every lazy asset and plugin workflow.
 
 ## Coverage boundaries
 

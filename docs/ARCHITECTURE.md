@@ -27,7 +27,7 @@ lengths to the user's selected units. UI, saved project and command API
 conventions are documented in the [manual](manual.md) and [development guide](development.md).
 
 `.scanruler` is a ZIP archive with the original input members and a
-`project.json` manifest (current schema 2); registered plugins can add
+`project.json` manifest (current schema 2). Registered plugins can add
 sections and files. Recovery checkpoints use IndexedDB and preferences use
 localStorage. The portable project, browser recovery and in-session undo each
 have separate lifecycles. File exports and clipboard reports originate in the
@@ -39,12 +39,12 @@ browser. See the [project code](../src/core/project) and
 | Area | Inherited implementation |
 | --- | --- |
 | Inputs and outputs | Scan/reference STL, PLY, OBJ, 3MF, GLB, STEP. Supported color and texture paths include OBJ sidecars, 3MF and GLB. PNG/JPEG flatbed images, project archives, linked imports and bundled sample. Outputs include analytic element and section STEP, STEP solid CAD, STL/3MF mesh, PLY/XYZ point cloud, full-scale SVG/DXF, CSV and clipboard reports. |
-| 3D metrology | Automatic surface growth and picked/window/lasso/brush selection. Best-fit sphere, cylinder, cone, torus, plane and circle, with residuals, sigma and form metrics; 3D points, lines, datum planes and constructed elements. Distance, angle, nominal tolerance and form/orientation/location GD&T checks. Guided 3-2-1 datums, automatic or symmetry alignment, scale, section and projected shadow geometry. |
-| Comparison and inspection | STEP or mesh nominal, picked-point registration, automatic best fit and marked local refinement; signed scan-to-reference or scan-to-fitted-element maps, range, statistics, probes/pins, volume errors and exaggerated deformation. Ray and sphere wall-thickness methods, histogram, range, probes and maps. |
-| 2D measurement | Flatbed edge extraction with subpixel output, calibration/scanner profiles and uncalibrated state; sections of meshes, projected outlines, and section contours. Fits for points, lines, circles, arcs and splines, construction and datum alignment, dimensions, curvature and sheet exports. |
+| 3D metrology | Automatic surface growth and picked/window/lasso/brush selection. Best-fit sphere, cylinder, cone, torus, plane and circle, with residuals, sigma and form metrics. Supports 3D points, lines, datum planes and constructed elements. Distance, angle, nominal tolerance and form/orientation/location GD&T checks. Guided 3-2-1 datums, automatic or symmetry alignment, scale, section and projected shadow geometry. |
+| Comparison and inspection | STEP or mesh nominal, picked-point registration, automatic best fit and marked local refinement. Signed scan-to-reference or scan-to-fitted-element maps, range, statistics, probes/pins, volume errors and exaggerated deformation. Ray and sphere wall-thickness methods, histogram, range, probes and maps. |
+| 2D measurement | Flatbed edge extraction with subpixel output, calibration/scanner profiles and uncalibrated state. Mesh sections, projected outlines and section contours. Fits for points, lines, circles, arcs and splines, construction and datum alignment, dimensions, curvature and sheet exports. |
 | Visualization | Orthographic/standard and linked split views, orbit/pan/zoom with configurable mouse schemes, touch and supported SpaceMouse integration, clipping and cutaways, visibility, opacity, shading/mesh overlays, textures, picks, labels and map overlays. |
 | Mesh Tools | Edited copies and scan comparison, island removal, marked deletion, normal flip, planar cut, mirror, stretch, hole fill, smoothing/densification, shrink/expand, Boolean, hollow/shell, wrap, trim to scan and tolerance-driven reduction. Uses meshoptimizer and Manifold WASM. |
-| Reverse engineer | Blank-stage or scan-backed parametric models using section-derived sketches, fitted chains, dimensions and constraints. Extrusion/revolution, holes/threads, fillet/chamfer, shell/draft, mirror/pattern, loft/sweep, body operations, fitted surfaces and B-spline patch networks. STEP solid export and mesh comparison; OCCT WASM kernel and feature history. |
+| Reverse engineer | Blank-stage or scan-backed parametric models using section-derived sketches, fitted chains, dimensions and constraints. Extrusion/revolution, holes/threads, fillet/chamfer, shell/draft, mirror/pattern, loft/sweep, body operations, fitted surfaces and B-spline patch networks. STEP solid export and mesh comparison. Uses the OCCT WASM kernel and retains feature history. |
 | Shared workflow | Transactional imports, editing and undo/redo, guided hints, activity reporting, project/recovery state, optional agent commands and headless subset. |
 
 Detailed behavior and limitations are in the [main manual](manual.md),

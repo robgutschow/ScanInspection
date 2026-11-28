@@ -37,7 +37,7 @@ namespace literals are identifiers. See [address import](../src/app/addressOpen.
 - The upstream browser warns before enabling the agent connection. MCP uses
   origin and token checks. Its normal bind is loopback and the host can be
   changed by configuration. The nginx Compose app port is published on all
-  interfaces by default, while Compose maps the MCP port to loopback.
+  interfaces by default, and maps the MCP port to loopback.
   See [MCP link](../mcp/src/link.js), [relay](../mcp/src/relay.js) and
   [Compose](../docker-compose.yml).
 - Cloudflare and nginx specify CSP, framing, referrer and MIME protections.
@@ -64,9 +64,9 @@ recovery, and grant access only to the intended Windows user. A local Node
 helper with `--serve <dist> --no-update` is available for evaluation, with
 the MCP bridge and header behavior considered separately. The inherited
 Linux Docker stack would require staged images and a Windows container-host
-solution such as WSL2; it is an alternative deployment to qualify separately.
+solution such as WSL2. Qualify this alternative deployment separately.
 
-Build with locked dependencies and a recorded Node/npm pair; retain the full
+Build with locked dependencies and a recorded Node/npm pair. Retain the full
 `dist/` tree, checksums, a dependency manifest, license notices, and matching
 corresponding source. If disconnected rebuilding is required, stage the exact
 Windows toolchain and platform-specific npm packages and prove `npm ci

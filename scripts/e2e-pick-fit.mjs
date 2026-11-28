@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { importStep, writeBinarySTL } from 'meshstep'
 import { cubeStep } from '../tests/stepFixtures.ts'
-import { check, drag, fail, finish, launchApp, loadScan, shotPath, sleep } from './e2e-lib.mjs'
+import { check, drag, fail, finish, launchApp, loadScan, screenshotCrop, shotPath, sleep } from './e2e-lib.mjs'
 
 const SIZE = 20
 
@@ -75,7 +75,7 @@ async function partShare(selector) {
       height: Math.round(r.height),
     }
   })
-  const shot = await page.screenshot({ clip, encoding: 'base64' })
+  const shot = await screenshotCrop(page, clip)
   return page.evaluate(async (b64) => {
     const img = new Image()
     img.src = 'data:image/png;base64,' + b64

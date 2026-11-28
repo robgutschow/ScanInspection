@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # ScanInspection V0.1.0 release report
 
-**Disposition:** Development Assignment 001 is a baseline review for
+Development Assignment 001 is a baseline review for
 `develop`. V0.1.0 release acceptance remains open. The source baseline is
 ScanRuler 0.11.3 at `58d6567e6b7a96bf80ef38b6eee591e582df0b62`.
 
@@ -37,6 +37,13 @@ release and contribution workflow has its own policy and permissions.
 The inherited CLA and release jobs are scoped to the upstream repository.
 See [CLA workflow](../.github/workflows/cla.yml) and
 [release workflow](../.github/workflows/release.yml).
+
+## Independent review
+
+An independent reviewer verified upstream provenance, reviewed the six
+audit documents and agent standards, and reviewed the dependency and test
+harness changes. The release owner still needs to approve the exact Windows
+package and its evidence.
 
 ## Release gates
 

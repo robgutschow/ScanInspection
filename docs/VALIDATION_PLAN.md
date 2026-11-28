@@ -12,7 +12,7 @@ for the ScanInspection release candidate.
 2. Run lockfile installs, the Vitest and MCP suites, the plugin boundary
    and display-unit guards, the production and headless builds, the CSP
    check and browser CI. Run both dependency license checks. Record
-   command, exit code, pass/fail/skip counts and reasons; retain failure
+   command, exit code, pass/fail/skip counts and reasons. Retain failure
    logs and browser artifacts with the test record.
 3. Use generated geometry and images, or public artifacts with documented
    provenance and permission. Record fixture hash, units, generation
