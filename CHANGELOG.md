@@ -5,6 +5,10 @@ bar and the imprint is the entry it belongs to; the `.scanruler` projects it
 saves carry the same number as `appVersion`. How a release is cut is in
 `docs/development.md` under "Releases".
 
+## Unreleased
+
+- **Experimental OpenScan acquisition workspace.** Optional beta plugin for read-only local scanner project discovery, photo and existing model archive downloads, and manual mesh import. No motion control or reconstruction is included.
+
 ## 0.11.3 — 2026-11-27
 
 - **Best fit no longer stops short on flat parts out of CAD** (2026-11-27).
