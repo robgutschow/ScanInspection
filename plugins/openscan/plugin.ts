@@ -10,6 +10,9 @@ function Acquisition({ host }: { host: PluginHost }) {
   const [selected, setSelected] = useState('')
   const [status, setStatus] = useState('Not connected')
   const [busy, setBusy] = useState(false)
+  const [groups, setGroups] = useState<{ name: string; count: number }[]>([])
+  const [groupName, setGroupName] = useState('cam01')
+  const [photosError, setPhotosError] = useState('')
   async function connect() {
     setBusy(true)
     setConnected('')
@@ -58,7 +61,25 @@ function Acquisition({ host }: { host: PluginHost }) {
     }, h('option', { value: '' }, 'Select a project'), ...projects.map(p => h('option', { key: p, value: p }, p)))),
     photos && h('a', { href: photos, target: '_blank', rel: 'noopener noreferrer' }, 'Download photos ZIP'),
     model && h('a', { href: model, target: '_blank', rel: 'noopener noreferrer' }, 'Download existing model ZIP'),
-    h('p', null, 'Extract the photos for offline reconstruction, or extract an existing model. Reconstruction is not yet integrated.'),
+    h('h3', null, 'Multi-camera photo preparation'),
+    h('p', null, 'Select photographs from each camera or fixed lens setup. The local reconstruction runner reads original files from separate folders; this checklist does not upload, copy or reconstruct them.'),
+    h('label', null, 'Camera group', h('input', { value: groupName, onChange: (e: ChangeEvent<HTMLInputElement>) => setGroupName(e.target.value) })),
+    h('label', null, 'Select photos for this group', h('input', {
+      type: 'file', multiple: true, accept: '.jpg,.jpeg,.png,.tif,.tiff,.bmp',
+      onChange: (e: ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files ?? []); e.target.value = ''
+        const name = groupName.trim()
+        if (!/^[A-Za-z0-9_-]+$/.test(name)) { setPhotosError('Use letters, digits, underscores or hyphens for group names.'); return }
+        if (!files.length) return
+        if (files.some(f => !/\.(jpg|jpeg|png|tif|tiff|bmp)$/i.test(f.name))) { setPhotosError('Unsupported photograph type.'); return }
+        setPhotosError('')
+        setGroups(old => [...old.filter(g => g.name !== name), { name, count: files.length }])
+      },
+    })),
+    h('p', { role: 'status' }, photosError || groups.reduce((sum, g) => sum + g.count, 0) + ' selected photographs (inventory only)'),
+    ...groups.map(g => h('div', { key: g.name }, g.name + ': ' + g.count + ' photos ', h('button', { onClick: () => setGroups(old => old.filter(x => x.name !== g.name)) }, 'Remove'))),
+    h('p', null, 'Use the offline Python runner in plugins/openscan/local/reconstruct.py. See the OpenScan plugin README for folder layout and commands. Rotating parts need masks that exclude stationary backgrounds.'),
+    h('p', null, 'Import a reconstructed mesh below. All reconstruction results remain unvalidated; verify scale, coverage and measurement uncertainty independently.'),
     h('label', null, 'Import a reconstructed mesh', h('input', {
       type: 'file', accept: '.stl,.ply,.obj,.3mf,.glb', disabled: busy,
       onChange: (e: ChangeEvent<HTMLInputElement>) => {
