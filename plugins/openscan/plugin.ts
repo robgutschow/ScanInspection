@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createElement as h, useState, type ChangeEvent } from 'react'
 import type { PluginHost, ScanRulerPlugin } from '../../src/plugins/api'
+import { BaslerCapture } from './basler'
 import { archiveUrl, listProjects, scannerBase } from './client'
 
 function Acquisition({ host }: { host: PluginHost }) {
@@ -45,6 +46,8 @@ function Acquisition({ host }: { host: PluginHost }) {
   const photos = archive('photos')
   const model = archive('model')
   return h('section', { style: { padding: 16, display: 'grid', gap: 12, maxWidth: 520 } },
+    h(BaslerCapture, { host }),
+    h('hr'),
     h('h2', null, 'OpenScan acquisition'),
     h('p', null, 'Read-only preview. Capture remains in the scanner interface. No cloud upload or motion commands.'),
     h('label', null, 'Local scanner API', h('input', {
@@ -94,7 +97,7 @@ const plugin: ScanRulerPlugin = {
   id: 'openscan',
   name: 'OpenScan acquisition',
   beta: true,
-  workspace: { id: 'openscan', label: 'Acquire', title: 'Connect to an OpenScan scanner and import a locally reconstructed mesh', icon: 'scan', order: 30 },
+  workspace: { id: 'openscan', label: 'Acquire', title: 'Capture Basler images or connect to an OpenScan scanner', icon: 'scan', order: 30 },
   usePlugin(host) {
     return {
       stage: h(Acquisition, { host }),
