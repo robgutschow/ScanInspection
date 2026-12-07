@@ -112,6 +112,8 @@ export interface PluginHost {
   /** The queue every load and replace of a model runs through. */
   imports: ImportQueue
   maps: ScanMaps
+  /** Open a captured image in 2D Measure, preserving the normal replacement confirmation. */
+  openImage(file: File): Promise<void>
   /** Open a file as the scan — asking its units first unless given. */
   openScan(file: File, units?: MeshUnits): Promise<void>
   /** Open a file as the Deviation workspace's reference part — one the
