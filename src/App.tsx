@@ -355,13 +355,14 @@ function Workbench() {
   // same order every time — see plugins/api.ts. The verbs they are handed
   // are defined further down and bound there; a plugin calls them only from
   // handlers and effects, after this render has run.
-  const hostVerbs = useRef<Pick<PluginHost, 'openScan' | 'openReference' | 'runFit' | 'runDeviation' | 'runThickness' | 'clearPreview' | 'swapScan' | 'remapScan' | 'remeasureScan'> | null>(null)
+  const hostVerbs = useRef<Pick<PluginHost, 'openImage' | 'openScan' | 'openReference' | 'runFit' | 'runDeviation' | 'runThickness' | 'clearPreview' | 'swapScan' | 'remapScan' | 'remeasureScan'> | null>(null)
   const host = useRef<PluginHost>({
     clientRef,
     sceneRef,
     sources,
     imports,
     maps,
+    openImage: (file) => hostVerbs.current!.openImage(file),
     openScan: (file, units) => hostVerbs.current!.openScan(file, units),
     openReference: (file, units, options) => hostVerbs.current!.openReference(file, units, options),
     runFit: (...args) => hostVerbs.current!.runFit(...args),
@@ -708,7 +709,7 @@ function Workbench() {
   // app/scanSwap.
   const { swapScan, remapScan, remeasureScan } = session.swap
 
-  hostVerbs.current = { openScan, openReference: openNominal, runFit, runDeviation, runThickness, clearPreview, swapScan, remapScan, remeasureScan }
+  hostVerbs.current = { openImage: async (file) => { await openImageAsking(file) }, openScan, openReference: openNominal, runFit, runDeviation, runThickness, clearPreview, swapScan, remapScan, remeasureScan }
 
   useProjectHistory({ clientRef, sceneRef, elementScope, deviation, deviationRgb, referenceMap: maps.referenceMap, referenceRgb: maps.referenceRgb,
     thickness, thicknessRgb, imports, sources, runFit, runDeviation, runThickness, swapScan, remeasureScan })
