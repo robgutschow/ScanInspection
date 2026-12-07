@@ -7,6 +7,8 @@ saves carry the same number as `appVersion`. How a release is cut is in
 
 ## Unreleased
 
+- **Experimental Basler commissioning.** Detect cameras, preview repeated snapshots, save full-resolution PNG and capture metadata locally, and send the image directly to 2D Measure using the local Python server. Calibration and hardware validation required.
+
 - **Experimental OpenScan acquisition workspace.** Optional beta plugin for read-only local scanner project discovery, photo and existing model archive downloads, and manual mesh import. No motion control or reconstruction is included.
 
 ## 0.11.3 — 2026-11-27
